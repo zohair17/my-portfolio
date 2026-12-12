@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 // `screen` in the data is a CSS url("…"); pull the bare path out.
 const cleanUrl = (s) =>
@@ -22,7 +23,25 @@ const cleanUrl = (s) =>
 // The panel *section* is transparent so the one page-wide aurora shows through
 // behind every panel; only the inner *card* is opaque, so a panel sliding up
 // cleanly covers the one behind it.
-export default function CasePanel({ project: p, index, sticky = true }) {
+// A project link: live sites open in a new tab, case studies route in-app.
+function ProjectLink({ project: p, className, children, ...rest }) {
+  if (p.live) {
+    return (
+      <a href={p.live} target="_blank" rel="noopener noreferrer" className={className} {...rest}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={`/projects/${p.slug}`} className={className} {...rest}>
+      {children}
+    </Link>
+  );
+}
+
+// `number` counts within the project's own kind (Live 01…, Case 01…).
+export default function CasePanel({ project: p, index, number = index + 1, sticky = true }) {
+  const isLive = Boolean(p.live);
   const tags = p.stack
     .slice(0, 3)
     .map((s) => "#" + s.replace(/[^a-z0-9]/gi, "").toUpperCase());
@@ -96,17 +115,20 @@ export default function CasePanel({ project: p, index, sticky = true }) {
           style={{ backgroundColor: "#0b0a13" }}
           className="overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-b from-white/[0.06] to-white/[0.01] shadow-[0_40px_120px_rgba(0,0,0,0.6)]"
         >
-          <p className="px-6 pt-6 font-mono text-xs uppercase tracking-[0.4em] text-zinc-300 sm:px-9 sm:pt-8">
-            Case {String(index + 1).padStart(2, "0")}
-          </p>
+          <div className="flex flex-wrap items-center gap-3 px-6 pt-6 sm:px-9 sm:pt-8">
+            <p className="font-mono text-xs uppercase tracking-[0.4em] text-zinc-300">
+              {isLive ? "Live" : "Case"} {String(number).padStart(2, "0")}
+            </p>
+            <KindBadge live={isLive} />
+          </div>
 
           <div className="grid items-center gap-4 lg:grid-cols-[1.2fr_0.8fr]">
             {/* left — LCD monitor; the project video runs inside the screen */}
             <div className="flex items-center justify-center p-5 sm:p-8">
-              <Link
-                href={`/projects/${p.slug}`}
-                aria-label={`${p.title} — open case`}
-                className="block w-full max-w-3xl"
+              <ProjectLink
+                project={p}
+                aria-label={isLive ? `${p.title} — open the live site` : `${p.title} — open case study`}
+                className="group/screen block w-full max-w-3xl"
               >
                 {/* bezel */}
                 <div
@@ -140,6 +162,24 @@ export default function CasePanel({ project: p, index, sticky = true }) {
                         on ? "opacity-0" : "opacity-100"
                       }`}
                     />
+                    {/* hover cue — says exactly what a click will do */}
+                    <div className="pointer-events-none absolute inset-0 z-10 flex items-end justify-end p-3 opacity-0 transition-opacity duration-300 group-hover/screen:opacity-100 sm:p-4">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] shadow-lg backdrop-blur-md sm:text-xs ${
+                          isLive ? "bg-emerald-400 text-black" : "bg-white text-black"
+                        }`}
+                      >
+                        {isLive ? (
+                          <>
+                            Open live site <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
+                          </>
+                        ) : (
+                          <>
+                            View case study <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                          </>
+                        )}
+                      </span>
+                    </div>
                     {/* glass sheen + scanlines, always over the picture */}
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/12 via-transparent to-transparent" />
                     <div
@@ -171,18 +211,15 @@ export default function CasePanel({ project: p, index, sticky = true }) {
                 {/* stand */}
                 <div className="mx-auto h-5 w-16 bg-gradient-to-b from-[#23232b] to-[#101014] sm:h-7 sm:w-24" />
                 <div className="mx-auto h-1.5 w-28 rounded-full bg-gradient-to-b from-[#2a2a33] to-[#0d0d11] shadow-[0_10px_24px_rgba(0,0,0,0.6)] sm:h-2 sm:w-44" />
-              </Link>
+              </ProjectLink>
             </div>
 
             {/* right — serif title · hashtags · summary */}
             <div className="px-8 pb-12 pt-2 lg:py-12 lg:pl-4 lg:pr-14">
               <h2 className="font-serif text-4xl font-medium leading-[1.03] tracking-tight text-white sm:text-6xl md:text-7xl">
-                <Link
-                  href={`/projects/${p.slug}`}
-                  className="transition-opacity hover:opacity-70"
-                >
+                <ProjectLink project={p} className="transition-opacity hover:opacity-70">
                   {p.title}
-                </Link>
+                </ProjectLink>
               </h2>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.3em] text-zinc-400">
                 {tags.map((t) => (
@@ -192,10 +229,57 @@ export default function CasePanel({ project: p, index, sticky = true }) {
               <p className="mt-6 max-w-md text-sm leading-relaxed text-zinc-300">
                 {p.desc}
               </p>
+
+              {/* the one explicit call to action — differs by kind */}
+              <div className="mt-8 flex flex-col items-start gap-2">
+                <ProjectLink
+                  project={p}
+                  className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all ${
+                    isLive
+                      ? "bg-emerald-400 text-black shadow-[0_0_30px_rgba(52,211,153,0.35)] hover:bg-emerald-300"
+                      : "border border-white/25 bg-white/5 text-white hover:bg-white hover:text-black"
+                  }`}
+                >
+                  {isLive ? (
+                    <>
+                      Visit Live Site <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
+                    </>
+                  ) : (
+                    <>
+                      View Case Study <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                    </>
+                  )}
+                </ProjectLink>
+                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">
+                  {isLive ? "Opens the real website in a new tab" : "Screens, details & walkthrough"}
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+// Small pill naming what kind of project this is.
+export function KindBadge({ live, className = "" }) {
+  return live ? (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-emerald-300 ${className}`}
+    >
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+      </span>
+      Live Website
+    </span>
+  ) : (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border border-violet-400/35 bg-violet-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-violet-300 ${className}`}
+    >
+      <span className="h-1.5 w-1.5 rotate-45 bg-violet-300" />
+      Case Study
+    </span>
   );
 }

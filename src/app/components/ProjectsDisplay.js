@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Power } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Power } from "lucide-react";
 import { FEATURED_PROJECTS } from "../work/data";
+import { KindBadge } from "./CasePanel";
 
 // `screen` in the data is a CSS url("…"); pull the bare path out.
 const cleanUrl = (s) =>
@@ -136,6 +138,24 @@ export default function ProjectsDisplay() {
               <span className="truncate font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-200 sm:text-xs">
                 {project.title}
               </span>
+              {/* the real destination for this project — differs by kind */}
+              {project.live ? (
+                <a
+                  href={project.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-400 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-emerald-300 sm:text-xs"
+                >
+                  Visit live <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
+                </a>
+              ) : (
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-zinc-200 sm:text-xs"
+                >
+                  Case study <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                </Link>
+              )}
             </div>
           </motion.div>
         )}
@@ -161,8 +181,36 @@ export default function ProjectsDisplay() {
             </p>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-            {projects.map((p, i) => (
+          {[
+            {
+              key: "live",
+              label: "Live Websites",
+              hint: "Deployed — open the real site",
+              items: projects.filter((p) => p.live),
+            },
+            {
+              key: "case",
+              label: "Case Studies",
+              hint: "Screens, details & walkthrough",
+              items: projects.filter((p) => !p.live),
+            },
+          ]
+            .filter((g) => g.items.length)
+            .map((group) => (
+          <div key={group.key} className="mt-6 sm:mt-9">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 sm:mb-4">
+              <span className="flex items-center gap-2">
+                <KindBadge live={group.key === "live"} />
+                <span className="hidden text-xs font-medium text-white sm:inline">
+                  {group.label}
+                </span>
+              </span>
+              <span className="font-mono text-[8px] uppercase tracking-[0.25em] text-zinc-500 sm:text-[10px]">
+                {group.hint}
+              </span>
+            </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {group.items.map((p, i) => (
               <motion.button
                 key={p.slug}
                 type="button"
@@ -172,7 +220,11 @@ export default function ProjectsDisplay() {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: Math.min(i * 0.05, 0.4) }}
-                className="group overflow-hidden rounded-lg border border-white/12 bg-white/[0.03] text-left transition-colors hover:border-white/35 hover:bg-white/[0.07]"
+                className={`group overflow-hidden rounded-lg border bg-white/[0.03] text-left transition-colors hover:bg-white/[0.07] ${
+                  p.live
+                    ? "border-emerald-400/30 hover:border-emerald-400/70"
+                    : "border-white/12 hover:border-white/35"
+                }`}
               >
                 <div className={`relative w-full overflow-hidden ${isPhone ? "aspect-[9/16]" : "aspect-[16/10]"}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -183,6 +235,11 @@ export default function ProjectsDisplay() {
                     className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                  {p.live && (
+                    <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.15em] text-black sm:left-2 sm:top-2 sm:px-2 sm:text-[9px]">
+                      Live <ArrowUpRight className="h-2.5 w-2.5" strokeWidth={2.5} />
+                    </span>
+                  )}
                 </div>
                 <div className="px-2.5 py-2 sm:px-3 sm:py-2.5">
                   <p className="truncate text-[11px] font-medium text-white sm:text-sm">
@@ -195,6 +252,8 @@ export default function ProjectsDisplay() {
               </motion.button>
             ))}
           </div>
+          </div>
+            ))}
         </motion.div>
       )}
 

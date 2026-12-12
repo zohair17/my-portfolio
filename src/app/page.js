@@ -5,6 +5,7 @@ import AboutSection from "./components/AboutSection";
 import PhilosophySection from "./components/PhilosophySection";
 import SkillsSection from "./components/SkillsSection";
 import FeaturedProjects from "./components/FeaturedProjects";
+import DashboardsSection from "./components/DashboardsSection";
 import ProductionProjects from "./components/ProductionProjects";
 import BehindScenes from "./components/BehindScenes";
 import ProcessSection from "./components/ProcessSection";
@@ -22,7 +23,8 @@ export default function Home() {
         <AboutSection />
         {/* Work comes straight after the intro — a visitor who has just read
             who I am should hit the projects next, not three more preamble
-            sections. */}
+            sections. Dashboards lead, then the featured websites. */}
+        <DashboardsSection />
         <FeaturedProjects />
         <PhilosophySection />
         <SkillsSection />

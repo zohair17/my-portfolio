@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FEATURED_PROJECTS, HOME_COUNT } from "../work/data";
-import CasePanel from "./CasePanel";
+import CasePanel, { KindBadge } from "./CasePanel";
 
 export default function FeaturedProjects() {
   const shown = FEATURED_PROJECTS.slice(0, HOME_COUNT);
   const hasMore = FEATURED_PROJECTS.length > HOME_COUNT;
+  // Live sites and case studies are numbered separately (Live 01…, Case 01…).
+  let live = 0;
+  let cases = 0;
+  const numbers = shown.map((p) => (p.live ? ++live : ++cases));
 
   return (
     <section id="work" className="relative w-full bg-transparent">
@@ -22,6 +26,15 @@ export default function FeaturedProjects() {
         <h2 className="text-4xl font-semibold tracking-tight text-white sm:text-6xl">
           Featured Projects
         </h2>
+        {/* Legend — tells the visitor up front what each kind of card does. */}
+        <div className="mt-6 flex flex-col gap-3 text-sm text-zinc-400 sm:flex-row sm:items-center sm:gap-8">
+          <span className="flex items-center gap-3">
+            <KindBadge live /> opens the real website
+          </span>
+          <span className="flex items-center gap-3">
+            <KindBadge live={false} /> opens the project breakdown
+          </span>
+        </div>
       </div>
 
       {/* Same "case" panels as /work — each pins and the next slides up over it.
@@ -35,6 +48,7 @@ export default function FeaturedProjects() {
             key={project.slug}
             project={project}
             index={index}
+            number={numbers[index]}
             sticky={index < shown.length - 1}
           />
         ))}

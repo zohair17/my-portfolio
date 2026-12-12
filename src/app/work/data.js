@@ -1,9 +1,50 @@
-// Featured (revamp) projects. The home "Featured Projects" section shows the
-// first HOME_COUNT of these in its sticky-stacking scroll; the full list is
-// shown on the /work page via the "View All Projects" button. Add more entries
-// here and they automatically appear on /work (and roll onto the home stack up
-// to HOME_COUNT). `slug` must match a key in projects/data.js.
+// Featured projects. The home "Featured Projects" section shows the first
+// HOME_COUNT of these in its sticky-stacking scroll; the full list is shown on
+// the /work page via the "View All Projects" button.
+//
+// Two kinds of entry, and the UI labels them differently so a visitor knows
+// what a click does:
+//   • `live: "https://…"` — a deployed site. Clicking opens it in a new tab;
+//     there is no /projects/[slug] page for it.
+//   • no `live`           — a case study. Clicking opens /projects/[slug], so
+//     `slug` must match a key in projects/data.js.
 export const FEATURED_PROJECTS = [
+  {
+    title: "Geeta Wholesale Mart",
+    slug: "geeta-wholesale-mart",
+    live: "https://resham-saree.vercel.app/",
+    desc: "A wedding-season storefront for an eight-store saree and lehenga house — a Try-the-Look styling flow, a curated rail of Banarasi and bridal wear, and shopping with cash on delivery.",
+    stack: ["Next.js", "GSAP", "Lenis", "Tailwind"],
+    tint: "from-rose-700/25 to-amber-600/15",
+    screen: "url('/asset/geeta-saree/hero.webp')",
+    video: "/asset/geeta-saree/video.mp4",
+    videoMobile: "/asset/geeta-saree/mobile.mp4",
+    screenMobile: "/asset/geeta-saree/poster-mobile.webp",
+  },
+  {
+    title: "Faizan Shah",
+    slug: "faizan-shah",
+    live: "https://faizan-portfolio-lime.vercel.app/",
+    desc: "A singer-songwriter's site staged as his studio — a 3D listening room where records slide onto a gramophone and play, release countdowns and pre-save links for every upcoming single.",
+    stack: ["Next.js", "Three.js", "GSAP", "Tailwind"],
+    tint: "from-amber-700/25 to-stone-800/15",
+    screen: "url('/asset/faizan-shah/hero.webp')",
+    video: "/asset/faizan-shah/video.mp4",
+    videoMobile: "/asset/faizan-shah/mobile.mp4",
+    screenMobile: "/asset/faizan-shah/poster-mobile.webp",
+  },
+  {
+    title: "Shilajit Energy",
+    slug: "shilajit-energy",
+    live: "https://shilajeet-energy-drink.vercel.app/",
+    desc: "A launch site for a Himalayan Shilajit pre-workout drink — 3D cans tumbling through smoke, a scroll-driven pour from can to glass, and a five-flavour shop.",
+    stack: ["Next.js", "GSAP", "Three.js", "Tailwind"],
+    tint: "from-emerald-600/25 to-lime-500/15",
+    screen: "url('/asset/shilajit-energy/hero.webp')",
+    video: "/asset/shilajit-energy/video.mp4",
+    videoMobile: "/asset/shilajit-energy/mobile.mp4",
+    screenMobile: "/asset/shilajit-energy/poster-mobile.webp",
+  },
   {
     title: "Villa Aurelia",
     slug: "villa-aurelia",
@@ -38,22 +79,6 @@ export const FEATURED_PROJECTS = [
     screenMobile: "/asset/Showroom/poster-mobile.webp",
   },
   {
-    title: "Dari Mooch",
-    slug: "darimooch",
-    desc: "A men's grooming and beard-care brand, revamped with a bold, masculine storefront and cinematic product storytelling.",
-    stack: ["Next.js", "GSAP", "Shopify", "Tailwind"],
-    tint: "from-amber-600/25 to-orange-700/15",
-    screen: "url('/asset/Darimooch/hero%20section.webp')",
-
-    video: "/asset/Darimooch/Screen%20Recording%202026-08-11%20171049.mp4",
-
-
-    videoMobile: "/asset/Darimooch/Darimooch%20Mobile.mp4",
-
-
-    screenMobile: "/asset/Darimooch/poster-mobile.webp",
-  },
-  {
     title: "TCS",
     slug: "tcs",
     desc: "Pakistan's largest courier network, reimagined with a cleaner, tracking-first experience and a modern, trustworthy interface.",
@@ -68,50 +93,6 @@ export const FEATURED_PROJECTS = [
 
 
     screenMobile: "/asset/TCS/poster-mobile.webp",
-  },
-  {
-    title: "Elyscents",
-    slug: "elyscents",
-    desc: "A premium fragrance house redesigned around atmosphere, scent storytelling and an elegant shopping experience.",
-    stack: ["Next.js", "Framer Motion", "Shopify", "Tailwind"],
-    tint: "from-fuchsia-600/25 to-rose-500/15",
-    screen: "url('/asset/Elyscents/hero%20section.webp')",
-
-    video: "/asset/Elyscents/Screen%20Recording%202026-08-11%20170750.mp4",
-
-
-    videoMobile: "/asset/Elyscents/Elyscent%20Mobile.mp4",
-
-
-    screenMobile: "/asset/Elyscents/poster-mobile.webp",
-  },
-  {
-    title: "Shilajit Energy Drink",
-    slug: "shilajit",
-    desc: "An energy drink crafted with Shilajit and Zamzam water, presented through a bold, high-energy brand experience.",
-    stack: ["Next.js", "GSAP", "Three.js", "Tailwind"],
-    tint: "from-emerald-600/25 to-lime-500/15",
-    screen: "url('/asset/Shilajeet/Hero%20section.webp')",
-
-    video: "/asset/Shilajeet/shilajeet.mp4",
-    videoMobile: "/asset/Shilajeet/Shilajeet%20mobile.mp4",
-    screenMobile: "/asset/Shilajeet/poster-mobile.webp",
-  },
-  {
-    title: "Nike — Air Jordan",
-    slug: "nike",
-    desc: "An interactive Air Jordan showcase — a sneaker landing concept built around a floating hero product, motion-driven feature reveals and bold editorial type.",
-    stack: ["Next.js", "GSAP", "Three.js", "Tailwind"],
-    tint: "from-red-600/25 to-rose-800/15",
-    screen: "url('/asset/Nike/hero.webp')",
-
-    video: "/asset/Nike/video.mp4",
-
-
-    videoMobile: "/asset/Nike/Nike%20Mobile%20View.mp4",
-
-
-    screenMobile: "/asset/Nike/poster-mobile.webp",
   },
   {
     title: "PIA",
@@ -174,5 +155,6 @@ export const FEATURED_PROJECTS = [
 ];
 
 // How many featured projects roll onto the home sticky stack before the rest
-// are pushed to the "View All Projects" (/work) page.
-export const HOME_COUNT = 3;
+// are pushed to the "View All Projects" (/work) page — the three live sites
+// plus the first three case studies.
+export const HOME_COUNT = 6;
